@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bé Ong hút mật: game danh từ</title>
+<meta name="claude:search" content="Game ôn tiếng Anh bằng tiếng Việt về phân loại danh từ. Người chơi xếp từng từ vào Common, Proper, Abstract hoặc Collective để đổ đầy hũ mật. Giao diện màu mật ong dễ thương.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light;--bg:#ffe9a8;--card:#fffdf4;--ink:#3b2a14;--honey:#f0a202;--good:#cdeeb4;--bad:#ffc9c2}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#241b10;--card:#372a19;--ink:#ffeec4;--good:#33522a;--bad:#6b302c}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#241b10;--card:#372a19;--ink:#ffeec4;--good:#33522a;--bad:#6b302c}
+*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 1.05rem/1.4 "Baloo 2",system-ui,sans-serif;text-align:center}
+main{max-width:30rem;margin:auto;padding:1rem}
+h1{font-size:1.7rem;margin:.2rem 0;font-weight:800}
+#jar{position:relative;width:7rem;height:7.5rem;margin:.8rem auto;border:4px solid var(--ink);border-radius:1rem 1rem 2.2rem 2.2rem;overflow:hidden;background:var(--card)}
+#fill{position:absolute;inset:auto 0 0;height:0;background:var(--honey);transition:height .4s}
+#bee{position:absolute;inset:0;display:grid;place-items:center;font-size:3rem}
+#word{background:var(--card);border-radius:1.5rem;padding:1rem;font-size:1.8rem;font-weight:800;margin:.8rem 0}
+#opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
+button{font:800 1.05rem "Baloo 2",system-ui,sans-serif;color:var(--ink);background:var(--card);border:3px solid var(--ink);border-radius:1.2rem;padding:.7rem;cursor:pointer}
+button small{display:block;font-weight:500}
+button:focus-visible{outline:4px solid var(--honey)}
+button[aria-pressed=true]{background:var(--honey);color:#2b1c05}
+button.good{background:var(--good)}button.bad{background:var(--bad)}
+button:disabled{cursor:default}
+#msg{min-height:3rem}
+#next{width:100%;background:var(--honey);color:#2b1c05}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+<h1>Bé Ong hút mật 🐝</h1>
+<p><button id="m0">🌸 4 vườn (23 từ)</button> <button id="m1">🐑 Đàn và bầy (22 cụm)</button></p>
+<p><button id="s0">1. 📖 Học thuộc</button> <button id="s1">2. ✏️ Ôn tập</button></p>
+<div id="info"></div>
+<div id="jar" aria-hidden="true"><div id="fill"></div><div id="bee">🐝</div></div>
+<div id="word" aria-live="polite"></div>
+<div id="opts"></div>
+<p id="msg" aria-live="polite"></p>
+<button id="next" hidden></button>
+</main>
+<script>
+const G=[["Common","🌳 tên chung"],["Proper","🗽 tên riêng"],["Abstract","💗 cảm xúc, phẩm chất"],["Collective","👨‍👩‍👧 một nhóm"]];
+const W=[["singer",0,"ca sĩ"],["tree",0,"cây"],["dog",0,"con chó"],["President Obama",1,"Tổng thống Obama"],["the Statue of Liberty",1,"Tượng Nữ thần Tự do"],["France",1,"nước Pháp"],["happiness",2,"niềm hạnh phúc"],["courage",2,"lòng dũng cảm"],["anger",2,"sự tức giận"],["a family",3,"một gia đình"],["a football team",3,"một đội bóng đá"],["an orchestra",3,"một dàn nhạc"],["a tree",0,"một cái cây"],["a singer",0,"một ca sĩ"],["a cat",0,"một con mèo"],["John",1,"tên người (John)"],["Wednesday",1,"thứ Tư"],["Christmas",1,"lễ Giáng sinh"],["kindness",2,"lòng tốt"],["gratitude",2,"lòng biết ơn"],["family",3,"gia đình"],["crew",3,"thủy thủ đoàn, đội làm việc"],["band",3,"ban nhạc"]];
+// [nhóm, phần sau, nghĩa, các từ cũng dùng được nên không làm đáp án nhiễu]
+const C=[["audience","","khán giả"],["choir","","dàn hợp xướng"],["class","","lớp học"],["team","players","một đội (chơi môn gì đó)","gang troupe"],["gang","robbers","một băng cướp","pack team troupe"],["troupe","actors","một nhóm diễn viên","team gang"],["brood","chickens","một đàn gà con","flock litter"],["school","fish","một đàn cá","swarm pod"],["flock","sheep","một bầy cừu","herd"],["herd","cattle","một đàn gia súc","flock"],["gaggle","geese","một bầy ngỗng","flock"],["litter","cubs","một bầy hổ, gấu, sói... con","brood pack pride"],["pod","whales","một đàn cá voi","school herd"],["pack","wolves","một bầy sói","gang"],["pride","lions","một bầy sư tử","pack troupe"],["swarm","bees","một đàn ong","flock"],["bunch","keys","một chùm chìa khoá","set collection"],["deck","cards","một bộ bài","pack set"],["collection","books","một bộ sưu tập sách","set bunch"],["fleet","ships","một hạm đội tàu","flock"],["set","stamps","một bộ tem","collection bunch"],["flight","steps","các bậc cầu thang","set"]];
+const mix=a=>[...a].sort(()=>Math.random()-.5);
+let mode=0,learn=true;
+const $=id=>document.getElementById(id);
+let q,total,done,streak,miss;
+function start(){[0,1].forEach(i=>$("m"+i).setAttribute("aria-pressed",i===mode));[0,1].forEach(i=>$("s"+i).setAttribute("aria-pressed",(i===0)===learn));q=learn?(mode?[...C]:[...W].sort((a,b)=>a[1]-b[1])):mix(mode?C:W);total=q.length;done=0;streak=0;miss=0;show()}
+function show(){
+$("fill").style.height=done/total*100+"%";
+$("info").textContent=`Mật: ${done}/${total}. Đúng liên tiếp: ${streak} 🔥`;
+$("msg").textContent="";$("next").hidden=true;$("opts").innerHTML="";
+if(learn)$("info").textContent=`Đã thuộc: ${done}/${total}`;
+if(!q.length&&learn){$("bee").textContent="🎓";$("word").textContent="Thuộc hết rồi!";$("msg").textContent="Giờ thử sức ở phần Ôn tập nha.";$("next").textContent="Ôn tập ngay";$("next").hidden=false;$("next").onclick=()=>{learn=false;start()};return}
+if(!q.length){$("bee").textContent="🏆";$("word").textContent="Đầy hũ mật rồi!";$("msg").textContent=miss?`Bạn chọn nhầm ${miss} lần. Chơi lại để phá kỷ lục nhé!`:"Không sai câu nào, đỉnh quá! 🎉";$("next").textContent="Chơi lại";$("next").hidden=false;$("next").onclick=start;return}
+$("bee").textContent="🐝";if(learn){card();return}if(mode){clan();return}$("word").textContent=q[0][0];
+G.forEach((g,i)=>{const b=document.createElement("button");b.innerHTML=`${g[0]}<small>${g[1]}</small>`;b.onclick=()=>pick(i,b);$("opts").append(b)});
+}
+function card(){
+const w=q[0];
+const en=mode?`${/^[aeiou]/.test(w[0])?"an":"a"} ${w[0]}${w[1]?" of "+w[1]:""}`:w[0];
+const vi=mode?w[2]:`${w[2]}. ${G[w[1]][0]} Nouns: ${G[w[1]][1]}`;
+$("word").textContent=en;
+const add=(t,f)=>{const b=document.createElement("button");b.textContent=t;b.onclick=f;$("opts").append(b);return b};
+const flip=add("👀 Xem nghĩa",()=>{$("msg").textContent=vi;flip.remove();add("🔁 Chưa thuộc",()=>{q.push(q.shift());show()});add("✅ Thuộc rồi",()=>{q.shift();done++;show()})});
+flip.style.gridColumn="1/-1";
+}
+function clan(){
+const w=q[0],no=(w[3]||"").split(" ");
+$("word").textContent=w[1]?`a ___ of ${w[1]} (${w[2]})`:`a/an ___ (${w[2]})`;
+const wrong=mix(C.map(c=>c[0]).filter(n=>n!==w[0]&&!no.includes(n))).slice(0,3);
+mix([w[0],...wrong]).forEach(n=>{const b=document.createElement("button");b.textContent=n;b.onclick=()=>answer(n,b);$("opts").append(b)});
+}
+function answer(n,b){
+const w=q.shift(),ok=n===w[0],all=[...$("opts").children];
+all.forEach(x=>{x.disabled=true;if(x.textContent===w[0])x.classList.add("good")});
+if(ok){done++;streak++}else{b.classList.add("bad");streak=0;miss++;q.push(w)}
+const art=/^[aeiou]/.test(w[0])?"an":"a";
+feedback(ok,`“${art} ${w[0]}${w[1]?" of "+w[1]:""}” là ${w[2]}.`);
+}
+function feedback(ok,text){
+$("fill").style.height=done/total*100+"%";
+$("info").textContent=`Mật: ${done}/${total}. Đúng liên tiếp: ${streak} 🔥`;
+$("bee").textContent=ok?"🥰":"🥺";
+$("msg").textContent=(ok?"Giỏi quá! ":"Chưa đúng, lát gặp lại nha. ")+text;
+$("next").textContent="Câu tiếp theo";$("next").hidden=false;$("next").onclick=show;
+}
+function pick(i,b){
+const w=q.shift(),ok=i===w[1],all=$("opts").children;
+[...all].forEach(x=>x.disabled=true);
+all[w[1]].classList.add("good");
+if(ok){done++;streak++}else{b.classList.add("bad");streak=0;miss++;q.push(w)}
+feedback(ok,`“${w[0]}” là ${w[2]}, thuộc ${G[w[1]][0]} Nouns.`);
+}
+[0,1].forEach(i=>$("m"+i).onclick=()=>{mode=i;learn=true;start()});
+[0,1].forEach(i=>$("s"+i).onclick=()=>{learn=i===0;start()});
+start();
+</script>
+</body>
+</html>
